@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Bank DApp</title>
+
+  <!-- Load ethers.js first -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      text-align: center;
+      padding: 40px;
+      color: #333;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    .container {
+      background: #fff;
+      border-radius: 15px;
+      padding: 25px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    input {
+      width: 70%;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #balance {
+      font-weight: bold;
+      font-size: 18px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>💰 My Simple Bank DApp</h1>
+  <div class="container">
+    <button onclick="connectWallet()">🔗 Connect Wallet</button>
+    <br><br>
+
+    <input type="number" id="depositAmount" placeholder="Enter deposit amount">
+    <button onclick="deposit()">Deposit</button>
+    <br>
+
+    <input type="number" id="withdrawAmount" placeholder="Enter withdraw amount">
+    <button onclick="withdraw()">Withdraw</button>
+    <br>
+
+    <button onclick="getBalance()">Check Balance</button>
+    <div id="balance">Balance: 0</div>
+  </div>
+
+  <script>
+    let provider;
+    let signer;
+    let contract;
+
+    // 🔹 Fill these with your deployed contract details
+    const contractAddress = "0x062BEdA3359f3deC66140cBda9845BbF0007cFFD"; // <-- paste your contract address here
+    const contractABI = [
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "amount",
+				"type": "uint256"
+			}
+		],
+		"name": "deposit",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "amount",
+				"type": "uint256"
+			}
+		],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getBalance",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];     // <-- paste your contract ABI JSON array here
+
+    async function connectWallet() {
+      if (window.ethereum) {
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        contract = new ethers.Contract(contractAddress, contractABI, signer);
+        alert("Wallet connected!");
+        console.log("Wallet connected:", await signer.getAddress());
+      } else {
+        alert("Please install MetaMask!");
+      }
+    }
+
+    async function deposit() {
+      const amount = document.getElementById("depositAmount").value;
+      if (!amount) return alert("Enter deposit amount");
+
+      try {
+        const tx = await contract.deposit(amount); // for test (non-payable) version
+        await tx.wait();
+        alert("Deposit successful!");
+      } catch (err) {
+        console.error(err);
+        alert("Error: " + err.message);
+      }
+    }
+
+    async function withdraw() {
+      const amount = document.getElementById("withdrawAmount").value;
+      if (!amount) return alert("Enter withdraw amount");
+
+      try {
+        const tx = await contract.withdraw(amount);
+        await tx.wait();
+        alert("Withdraw successful!");
+      } catch (err) {
+        console.error(err);
+        alert("Error: " + err.message);
+      }
+    }
+
+    async function getBalance() {
+      try {
+        const balance = await contract.getBalance();
+        document.getElementById("balance").innerText = "Balance: " + balance.toString();
+      } catch (err) {
+        console.error(err);
+        alert("Error: " + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
